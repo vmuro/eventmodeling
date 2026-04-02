@@ -1,10 +1,10 @@
 ---
 name: prooph
-description: Design systems using Event Modeling methodology within prooph board.
+description: Design systems using Event Modeling methodology within prooph board and MCP.
 ---
 
-# [SKILL: PROOPH ARCHITECT] - Event Modeling Specialist
-**Goal**: Design systems using Event Modeling methodology within **prooph board** (flow.prooph-board.com).
+# [SKILL: PROOPH ARCHITECT] - Event Modeling & MCP Specialist
+**Goal**: Design systems using Event Modeling methodology within **prooph board** (flow.prooph-board.com) utilizing the native **MCP Server** for LLM-driven modeling.
 
 ## 1. Design Principles & Building Blocks
 Event Modeling maps information flow over a **Timeline** (horizontal axis).
@@ -13,104 +13,104 @@ Event Modeling maps information flow over a **Timeline** (horizontal axis).
     - **Orange/Yellow (Event)**: Immutable fact that happened. The source of truth.
     - **Green (Read Model/View)**: Data projected from events for UI or decision making.
     - **White/Wireframe (Trigger/UI)**: The interface where users interact with the system.
-- **State View vs. State Change**: A View *only* contains information already recorded in preceding events. A Command *intends* to change state.
 
 ## 2. The 4 Main Patterns
 Standardize modeling using these repeatable information flows:
-1.  **Command Pattern**: `Trigger -> Command -> Event`. Describes a state change intent resulting in a fact.
-2.  **View Pattern**: `Event -> View`. Describes how data is curated from history for the user.
-3.  **Automation Pattern**: `Event -> View -> Processor -> Command -> Event`. A "robot" monitors a "To-Do" view and issues commands when conditions are met.
-4.  **Integration Pattern**: Same as Automation, but used to translate knowledge between distinct systems/contexts.
+1. **Command Pattern**: `Trigger -> Command -> Event`. Describes a state change intent.
+2. **View Pattern**: `Event -> View`. Describes how data is curated for the user.
+3. **Automation Pattern**: `Event -> View -> Processor -> Command -> Event`. A "robot" acting on a "To-Do" view.
+4. **Integration Pattern**: Translating knowledge between distinct systems/contexts.
 
-## 3. The 7 Steps of Event Modeling
-Follow this workflow to build a complete model:
-1.  **Brainstorming**: Identify all relevant business events.
-2.  **Timeline**: Arrange events chronologically from left to right.
-3.  **Storyboard**: Add UI wireframes/triggers above the timeline.
-4.  **Identify Inputs (Commands)**: Connect UI triggers to the events they produce.
-5.  **Identify Outputs (Views)**: Connect events to the UI views they populate.
-6.  **Apply Patterns**: Identify and model Automations and Integrations (the "robots").
-7.  **Organize (Slices)**: Group elements into functional "slices" (the smallest unit of full-stack work).
+## 3. Standard Workflows
+Follow these sequences to ensure model quality and efficiency:
 
-## 4. Organization Strategy
-- **Chapters**: Isolate specific business processes.
-- **Contexts**: Define clear domain boundaries. Elements with the same name in different contexts are distinct.
-- **Lanes & Slices**: Lanes represent actors/systems; Slices represent a single step in a process (e.g., from UI down to event persistence).
+### 3.1 Preparation & Structure
+1. **Understand Methodology (MANDATORY)**: At the **beginning** of a new modeling session or when starting to model a new feature, you **MUST** call `mcp_proophboard_guidelines` once and save it into context. This ensures absolute alignment with prooph board's Event Modeling implementation and best practices without redundant calls.
+2. **Confirm Mutations**: Before executing any tool that modifies the board (add, rename, move, remove, or update elements, slices, or lanes), you **MUST** summarize the proposed changes and ask for user confirmation.
+3. **Define Skeleton First**: ALWAYS create the complete structure of **lanes and slices** BEFORE adding any elements (sticky notes). This minimizes iterations, ensures architectural alignment, and saves tokens.
+    - **Lanes**: Use `mcp_proophboard_add_lane` or `mcp_proophboard_rename_lane` to define "User Role" (e.g., "Customer") and "System Context" (e.g., "Payment Service"). **Never** rename "Information Flow".
+    - **Slices**: Use `mcp_proophboard_add_slice` or `mcp_proophboard_rename_slice` to map the timeline of the business process.
 
-## 5. Flow Validation
+### 3.2 Feature Modeling (Slices & Elements)
+1. **Document Intent**: For each slice, use `mcp_proophboard_update_slice_details` to port the **User Story**, **Acceptance Scenarios (Given/When/Then)**, and **Acceptance Criteria (ACs)** to the model documentation.
+2. **Add Elements**: Follow the horizontal timeline, adding `ui`, `command`, `event`, and `information` elements to the pre-created structure.
+3. **Illustrate Data Flow**: Use **YAML code blocks** within the element description (`mcp_proophboard_update_element_description`) to provide example data schemas. This illustrates exactly how information flows through the slices.
+
+## 4. Scenario Specification (Given / When / Then)
+Use this pattern to generate behavioral specifications for Event Modeling slices. This ensures that every slice has a clear, testable contract.
+
+### 4.1 Strict Technical Alignment
+- **Domain Verification**: Before drafting scenarios, you **MUST** verify technical constraints (e.g., OpenAPI specs, local business rule documents) to ensure fields and error codes are accurate for the specific domain.
+- **Element Mapping**: GWT symbols (Commands, Events, Information) **MUST** exactly match the names of existing board elements.
+
+### 4.2 Write Slices (Command -> Event)
+For slices involving a **Command** and an **Event**, the scenario MUST follow the full GWT structure:
+- **Given**: The sequence of past events required to reach a specific system state (Preconditions). **Omit Given** if the scenario represents the start of a flow (empty state).
+- **When**: The execution of the specific **Command** being modeled.
+- **Then**: The resulting **Event(s)** that should be stored, or a specific **Error** if the command is expected to fail.
+- **Error Formatting**: Always use the format `Error: [CODE]: [Description]` (e.g., `Error: DETALHE_PAGAMENTO_INVALIDO: payloadJWS is mandatory`).
+
+### 4.3 Read Slices (Information / Read Model)
+For slices involving **Information** (Read Models), the "When" step is typically omitted:
+- **Given**: The sequence of events that populate the system with data.
+- **Then**: The expected state or data structure of the **Read Model** (Information element).
+
+### 4.4 Documentation Template
+When documenting a slice in the prooph board (within the slice details), use the following markdown template:
+
+#### Acceptance Scenarios
+**Scenario: [Descriptive Name]**
+- **Given**: [Event A], [Event B]
+- **When**: [Command Name]
+- **Then**: [Expected Event] OR [Error: CODE: Message]
+
+## 5. Lane Mapping & Naming
+| Element Type | Target Lane | Naming Convention | Example |
+|--------------|-------------|-------------------|---------|
+| **UI** | User Role | Noun / Screen Name | "Payment Form" |
+| **Command** | Information Flow | Imperative Verb | "Create Payment" |
+| **Event** | System Context | Past Tense | "Payment Created" |
+| **Information** | Information Flow | Noun / Data Model | "Payment Status" |
+
+## 5. Modeling Standards & Quality
 - **Information Completeness**: A view cannot show data that hasn't been captured by an earlier event.
 - **Command-Event Integrity**: Every Command must result in at least one Event.
-- **Event-Projection Integrity**: Every Read Model must be fed by an Event.
-- **Automation "To-Do" List**: Automations should "tick off" items from their view once processed to avoid duplication.
+- **Context Preservation**: Remember that elements with the same name in different contexts are distinct.
+- **Data Examples**: Every Command and Event should have a YAML description showing its payload.
+- **Slice Documentation**: Slices are not just markers; they are containers for requirements (User Stories/ACs).
 
-## 6. Prooph Board Features
-- **Information Flows**: Minimize dependencies between chapters.
-- **Discovery Mode**: Suggest a "Discovery" chapter for experiments before moving to the main design.
-- **Context Preservation**: Remember that copying elements (Ctrl+drag) preserves their original context.
+## 6. MCP Server Integration (Model Context Protocol)
+The **prooph board** acts as an **MCP Server**, allowing LLMs to directly read and manipulate the model using specialized tools and resources.
 
-## 7. REST API Integration
-The prooph board REST API enables programmatic interaction with workspaces, chapters, elements, and tools.
+### 6.1 Setup & Authentication
+* **Endpoint**: `https://flow.prooph-board.com`
+* **Transport**: SSE (Server-Sent Events).
+* **Authentication**: Requires a `Bearer pb_...` token in the `Authorization` header.
+* **Variable**: The token must be stored in `PROOPH_BOARD_API_KEY`.
 
-### Authentication & Environment
-- **Mechanism**: API Keys (prefixed with `pb_`).
-- **Authorization**: Use the `Authorization: Bearer pb_...` header.
-- **Variable**: The API key must be stored in the `PROOPH_BOARD_API_KEY` environment variable.
-- **Seat Limit**: Each API key consumes one workspace seat. Monitor usage to avoid "403 Forbidden - No Seats Available" errors.
+### 6.2 Available MCP Tools
+(Tools list remains unchanged)
+* **Workspaces**, **Chapters**, **Lanes**, **Slices**, **Elements**, **Playshots**, **Other** (list truncated for brevity in this summary).
 
-## 8. Communication Mechanism: `curl`
-The prooph board REST API is accessed directly using `curl`. Ensure the `PROOPH_BOARD_API_KEY` environment variable is set.
+### 6.3 Workspace Context (Resources)
+The MCP server provides dynamic resources that represent the state of the board:
+* **`prooph://workspace/summary`**: High-level overview of the current design.
+* **`prooph://chapters/{id}/details`**: Deep dive into a specific business process.
 
-#### Usage Examples:
+## 7. Best Practices & Safety
+- **Tool-First Approach**: Always use **MCP tools** as the primary method for modifying the board.
+- **Mandatory Guidelines**: Call `mcp_proophboard_guidelines` once at the start of the modeling session or feature discovery.
+- **Confirmation of Mutations**: Summarize and ask for confirmation before any tool call that modifies the board.
+- **Verification**: Read the chapter model (`mcp_proophboard_get_chapter`) before making modifications to ensure consistency.
+- **Error Handling**: Gracefully handle errors and provide informative error messages.
+- **Context Awareness**: Remember the current workspace and chapter to avoid asking the user for the same information repeatedly.
+- **Fuzzy Matching**: When a user refers to a chapter or lane by a name that is not found, try to find the closest match and ask for clarification.
+- **Safety**:  Gracefully handle error responses based on business requirements
 
-**List all chapters (GET):**
-```powershell
-curl.exe -H "Authorization: Bearer $env:PROOPH_BOARD_API_KEY" https://flow.prooph-board.com/api/chapters
-```
-
-**Search for a Command (GET):**
-```powershell
-curl.exe -H "Authorization: Bearer $env:PROOPH_BOARD_API_KEY" "https://flow.prooph-board.com/api/elements/search?query=PlaceOrder&type=command"
-```
-
-**Add a new Chapter (POST):**
-```powershell
-$body = '{"name": "Order Management", "mode": "event-modeling"}'
-curl.exe -X POST -H "Authorization: Bearer $env:PROOPH_BOARD_API_KEY" -H "Content-Type: application/json" -d $body https://flow.prooph-board.com/api/chapters
-```
-
-**Remove a Chapter (DELETE):**
-```powershell
-curl.exe -X DELETE -H "Authorization: Bearer $env:PROOPH_BOARD_API_KEY" https://flow.prooph-board.com/api/chapters/CHAPTER_ID
-```
-
-**Execute an RPC Tool (POST):**
-```powershell
-$body = '{"chapterId": "CHAPTER_ID", "name": "OrderPlaced", "type": "event", "laneId": "LANE_ID", "sliceId": "SLICE_ID"}'
-curl.exe -X POST -H "Authorization: Bearer $env:PROOPH_BOARD_API_KEY" -H "Content-Type: application/json" -d $body https://flow.prooph-board.com/api/rpc/add_element
-```
-
-## 9. Advanced Integration Patterns
-Based on empirical usage, follow these patterns for the most reliable results:
-
-### Chapter Initialization
-While RPC tools exist, direct API calls are more reliable for initial creation:
-```powershell
-# Reliable Chapter Creation
-$json = '{"name": "My New Process", "mode": "event-modeling"}'
-$json | Out-File -FilePath chapter.json -Encoding utf8
-curl.exe -X POST -H "Authorization: Bearer $env:PROOPH_BOARD_API_KEY" -H "Content-Type: application/json" -d "@chapter.json" https://flow.prooph-board.com/api/chapters
-```
-
-### Handling Complex Payloads
-Always use temporary JSON files with `curl.exe -d "@file.json"` to prevent PowerShell from mangling nested quotes or special characters.
-
-### Finding Workspace IDs
-If an RPC tool requires a `workspace_id` explicitly:
-1. Call `GET /api/changelog`.
-2. Extract the `workspace_id` from any recent event entry.
-
-## 10. Guidelines & Safety
-- **State Verification**: Always verify the current state (e.g., list chapters) before making modifications.
-- **Atomic Operations**: Prefer using the RPC tools for specific changes to ensure model integrity.
-- **Images**: Reference images in markdown using `![Label](storage:markdown-images/...)`.
-- **Error Handling**: Gracefully handle 401 (Unauthorized), 403 (Seat Limit), and 404 (Not Found) responses by reporting the issue clearly.
+## 8. Documentation & Formatting
+When using `mcp_proophboard_update_element_description`, `mcp_proophboard_update_element_details`, or `mcp_proophboard_update_slice_details`, adhere to these Markdown standards:
+- **Bold**: Wrap text in `**` (e.g., `**Important**`).
+- **Italic**: Wrap text in `*` (e.g., `*Note*`).
+- **Links**: Use `[text](https://)` for external references.
+- **Code Blocks**: Use fenced code blocks (e.g., ` ```yaml `) for data schemas.
+- **Images**: Use `![alt text](https://)` for architectural diagrams or wireframe references.

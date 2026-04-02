@@ -7,7 +7,7 @@
       "proophboard": {
         "httpUrl": "https://flow.prooph-board.com/mcp",
         "headers": {
-          "Authorization": "Bearer pb_e18feba1caac4ec3968213573bbd26cd",
+		"Authorization": "Bearer ${PROOPH_BOARD_API_KEY}",
           "Content-Type": "application/json"
         },
         "timeout": 5000,
